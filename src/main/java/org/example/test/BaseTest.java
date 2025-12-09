@@ -1,20 +1,15 @@
 package org.example.test;
 
 import io.github.bonigarcia.wdm.WebDriverManager;
-import org.example.pages.AlertsPage;
-import org.example.pages.HomePage;
-import org.example.pages.MouseOverPage;
-import org.example.pages.TextInput;
+import org.example.pages.*;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.interactions.Actions;
-import org.testng.annotations.AfterMethod;
-import org.testng.annotations.BeforeClass;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.BeforeSuite;
+import org.testng.annotations.*;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.util.List;
 import java.util.Properties;
 
 
@@ -26,23 +21,32 @@ public abstract class BaseTest {
     protected MouseOverPage mouseOverPage = new MouseOverPage(getWebDriver(),getActions());
     protected AlertsPage alertsPage = new AlertsPage(getWebDriver(), getActions());
     protected TextInput textInput = new TextInput(getWebDriver(), getActions());
+    protected FileUpload fileUpload = new FileUpload(getWebDriver(), getActions());
+    protected DynamicTablePage dynamicTablePage = new DynamicTablePage(getWebDriver(), getActions());
+
 
 
    private static WebDriver driver;
     private static Actions actions;
 
-@BeforeClass
-    public void openBasePage(){
-    driver.get(runProperties.getProperty("baseUrl"));
+    @BeforeClass
+    public void openBasePage() {
+        try {
+            setProperties();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        driver.get(runProperties.getProperty("baseUrl"));
     }
 
-    @AfterMethod
-    public void closeBrowser(){
-        driver.close();
+    @AfterSuite(alwaysRun = true)
+    public void closeBrowser() {
+        driver.quit();
     }
 
-    public WebDriver getWebDriver(){
-        if(driver == null) {
+    public WebDriver getWebDriver() {
+        if (driver == null) {
             WebDriverManager.chromedriver().setup();
             driver = new ChromeDriver();
             driver.manage().window().fullscreen();
@@ -52,19 +56,26 @@ public abstract class BaseTest {
         }
     }
 
-    public Actions getActions(){
-        if(actions == null) {
+    public Actions getActions() {
+        if (actions == null) {
             return new Actions(getWebDriver());
         } else {
             return actions;
         }
     }
-@BeforeSuite
+
+    @BeforeSuite
     public void setProperties() throws IOException {
-    runProperties = new Properties();
-        FileInputStream fis = new FileInputStream("/home/user/FirstAutoTests/src/main/resources/properties.properties");
+        runProperties = new Properties();
+        FileInputStream fis = new FileInputStream("src/main/resources/properties.properties");
         runProperties.load(fis);
         fis.close();
 
+
+
+    }
+    public void switchToLastOpenTab(){
+        List<String> handles = driver.getWindowHandles().stream().toList();
+        driver.switchTo().window(handles.get(handles.size() -1));
     }
 }
