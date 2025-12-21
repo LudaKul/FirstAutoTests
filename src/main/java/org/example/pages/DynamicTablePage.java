@@ -1,32 +1,32 @@
 package org.example.pages;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.Actions;
+import com.codeborne.selenide.ElementsCollection;
+import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
 
-import java.util.List;
+
+import static com.codeborne.selenide.Selenide.$$x;
+import static com.codeborne.selenide.Selenide.$x;
 
 public class DynamicTablePage extends BasePage {
-    public DynamicTablePage (WebDriver driver, Actions actions) {
-        super(driver, actions);
+
+    protected SelenideElement cpuValue = $x("//p[@class='bg-warning']");
+    protected ElementsCollection columnHeaders = $$x("//span[@role='columnheader']");
+    protected SelenideElement chromeRow = $x("//span[text() ='Chrome']/..");
+
+    @Step("Получить Cpu значение")
+    public String getCpuValue() {
+        return cpuValue.getText();
+
     }
-     private    By cpuValue = By.xpath("//p[@class='bg-warning']");
-       private By columnHeaders = By.xpath("//span[@role='columnheader']");
-        private By chromeRow = By.xpath("//span[text() ='Chrome']/..");
 
+    @Step("Получить заголовок")
+    public ElementsCollection getHeader() {
+        return columnHeaders;
+    }
 
-            public String getCpuValue(){
-            return driver.findElement(cpuValue).getText();
-
-        }
-        public List<WebElement> getHeader(){
-                return driver.findElements(columnHeaders);
-        }
-
-        public WebElement getChromeRow(){
-                return driver.findElement(chromeRow);
-        }
-
-
+    @Step("Получить строчку Chrome Row")
+    public SelenideElement getChromeRow() {
+        return chromeRow;
+    }
 }

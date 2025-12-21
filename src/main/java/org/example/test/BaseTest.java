@@ -1,66 +1,57 @@
 package org.example.test;
 
+import com.codeborne.selenide.Configuration;
+import com.codeborne.selenide.Selenide;
 import io.github.bonigarcia.wdm.WebDriverManager;
+import io.qameta.allure.Allure;
 import org.example.pages.*;
+import org.openqa.selenium.OutputType;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.interactions.Actions;
 import org.testng.annotations.*;
-
+import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.List;
+import java.util.ArrayList;
 import java.util.Properties;
 
 
+import static com.codeborne.selenide.WebDriverRunner.getWebDriver;
 
 public abstract class BaseTest {
 
+    static String browser = System.getProperty("browserType", "chrome");
+
     protected Properties runProperties;
-    protected HomePage homePage = new HomePage(getWebDriver(),getActions());
-    protected MouseOverPage mouseOverPage = new MouseOverPage(getWebDriver(),getActions());
-    protected AlertsPage alertsPage = new AlertsPage(getWebDriver(), getActions());
-    protected TextInput textInput = new TextInput(getWebDriver(), getActions());
-    protected FileUpload fileUpload = new FileUpload(getWebDriver(), getActions());
-    protected DynamicTablePage dynamicTablePage = new DynamicTablePage(getWebDriver(), getActions());
+    protected HomePage homePage = new HomePage();
+    protected MouseOverPage mouseOverPage = new MouseOverPage();
+    protected AlertsPage alertsPage = new AlertsPage();
+    protected TextInput textInput = new TextInput();
+    protected FileUpload fileUpload = new FileUpload();
+    protected DynamicTablePage dynamicTablePage = new DynamicTablePage();
+    protected AjaxPage ajaxPage = new AjaxPage();
+    protected SampleAppPage sampleAppPage = new SampleAppPage();
+    protected HiddenLayers hiddenLayers = new HiddenLayers();
 
+    @BeforeSuite
+    public void setUpSelenide() {
+        setupWebDriverManager();
+        Configuration.browser = browser;
+        Configuration.browserSize = "1920x1080";
 
-
-   private static WebDriver driver;
-    private static Actions actions;
-
-    @BeforeClass
-    public void openBasePage() {
-        try {
-            setProperties();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-        driver.get(runProperties.getProperty("baseUrl"));
     }
 
-    @AfterSuite(alwaysRun = true)
-    public void closeBrowser() {
-        driver.quit();
-    }
-
-    public WebDriver getWebDriver() {
-        if (driver == null) {
-            WebDriverManager.chromedriver().setup();
-            driver = new ChromeDriver();
-            driver.manage().window().fullscreen();
-            return driver;
-        } else {
-            return driver;
-        }
-    }
-
-    public Actions getActions() {
-        if (actions == null) {
-            return new Actions(getWebDriver());
-        } else {
-            return actions;
+    private void setupWebDriverManager() {
+        switch (browser.toLowerCase()) {
+            case "edge":
+                WebDriverManager.edgedriver().setup();
+                break;
+            case "firefox":
+                WebDriverManager.firefoxdriver().setup();
+                break;
+            case "chrome":
+            default:
+                WebDriverManager.chromedriver().setup();
+                break;
         }
     }
 
@@ -70,12 +61,39 @@ public abstract class BaseTest {
         FileInputStream fis = new FileInputStream("src/main/resources/properties.properties");
         runProperties.load(fis);
         fis.close();
+    }
 
+    @BeforeClass
+    public void openBasePage() {
+        try {
+            setProperties();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        Selenide.open(runProperties.getProperty("baseUrl"));
+    }
 
+    public void closeCurrentTab() {
+        Selenide.closeWindow();
+    }
+
+    public static void getScreenshot() {
+        byte[] bytes = Selenide.screenshot(OutputType.BYTES);
+        if (bytes != null) {
+            Allure.addAttachment("Screen", "image/png", new ByteArrayInputStream(bytes), ".png");
+        } else {
+            System.out.println("не удалось сделать скрин");
+        }
 
     }
-    public void switchToLastOpenTab(){
-        List<String> handles = driver.getWindowHandles().stream().toList();
-        driver.switchTo().window(handles.get(handles.size() -1));
+    public void switchToLastOpenTab() {
+        WebDriver driver = getWebDriver();
+        ArrayList<String> tabs = new ArrayList<>(driver.getWindowHandles());
+        driver.switchTo().window(tabs.get(tabs.size() - 1));
     }
 }
+
+
+
+
+

@@ -1,32 +1,33 @@
 package org.example.pages;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.interactions.Actions;
+import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
+
+
+import static com.codeborne.selenide.Selenide.$x;
 
 
 //HomeWork
 public class TextInput extends BasePage {
-    By inputField = By.xpath("//input[@id='newButtonName']");
-    By inputButton = By.xpath("//button[@id='updatingButton']");
+    protected SelenideElement inputField = $x("//input[@id='newButtonName']");
+    protected SelenideElement inputButton = $x("//button[@id='updatingButton']");
 
-    public TextInput(WebDriver driver, Actions actions) {
-        super(driver, actions);
-    }
 
+    @Step("Ввести текст в поле ")
     public void inputTextInField(String text) {
-        driver.findElement(inputField).sendKeys(text);
+        inputField.sendKeys(text);
     }
-
+    @Step("Нажать кнопку Input")
     public void clickInputButton() {
-        driver.findElement(inputButton).click();
+        inputButton.click();
     }
-
+    @Step("Получить текст с кнопки")
     public String getButtonText() {
-        return driver.findElement(inputButton).getText();
+        return inputButton.getText();
     }
 
+    @Step("Очистить поле ввода")
     public void clearInputField() {
-        driver.findElement(inputField).clear();
+       inputField.clear();
     }
 }

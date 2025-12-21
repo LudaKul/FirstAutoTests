@@ -1,79 +1,47 @@
 package org.example;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
-import org.openqa.selenium.WebDriver;
+import com.codeborne.selenide.Configuration;
+import com.codeborne.selenide.ElementsCollection;
+import com.codeborne.selenide.Selenide;
+
+import io.github.bonigarcia.wdm.WebDriverManager;
+import io.qameta.allure.Epic;
+import jdk.jfr.Description;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import org.testng.Assert;
-import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
-import java.time.Duration;
-import java.util.List;
+
+import static com.codeborne.selenide.Condition.text;
+import static com.codeborne.selenide.Condition.visible;
+import static com.codeborne.selenide.Selenide.$$x;
+import static com.codeborne.selenide.Selenide.$x;
 
 
 public class GoogleTest {
-    WebDriver driver;
-    WebDriverWait wait;
 
     @BeforeClass
-    public WebDriver prepare() {
-        System.setProperty("webdriver.chrome.driver", "/home/user/Documents/chromedriver-linux64/chromedriver");
-        driver = new ChromeDriver();
-        driver.manage().window().fullscreen();
-        wait = new WebDriverWait(driver, Duration.ofSeconds(25));
-        return driver;
-    }
-
-    @AfterMethod
-    public void shutDown() {
-        driver.quit();
+    public void setUp() {
+        WebDriverManager.chromedriver().setup();
+        Configuration.browser = "chrome";
+        Configuration.browserSize = "1920x1080";
+        Configuration.timeout = 10000;
     }
 
     @Test
-    public void googleSearchTest() {
-        String expectedHeader = "New Cars, Used Cars, Car Dealers, Prices & Reviews";
-        driver.get("https://www.google.com/");
+    @Description("Проверка поиска и навигации в Wikipedia")
+    @Epic("AutoTest")
+    public void wikipediaSearchTest() {
+        String expectedText = "История";
+        Selenide.open("https://www.wikipedia.org/");
 
-        By searchFieldLoc = By.xpath("//textarea[@id='APjFqb']");
-        WebElement searchField = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(searchFieldLoc)
-        );
-        searchField.sendKeys("cars", Keys.ENTER);
-
-        System.out.println("..");
-
-
-        By resultSet = By.xpath("//a/h3");
-        List<WebElement> searchList = driver.findElements(resultSet);
-        WebElement target = searchList.stream().filter(el -> el.getText().contains(expectedHeader)).findAny().orElseThrow(() -> new RuntimeException("Header not found: " + expectedHeader));
-        ;
-        Assert.assertEquals(target.getText(), expectedHeader);
-        target.findElement(By.xpath("./..")).click();
-
-        System.out.println("..");
+        $x("//*[@id='searchInput']").shouldBe(visible).setValue("Gomelavia").pressEnter();
+        ElementsCollection searchList = $$x("//a[@href='#История']");
+        searchList.findBy(text(expectedText)).shouldBe(visible).click();
+        System.out.println("Search performed");
     }
-//    @Test
-//    public void wikipediaSearchTest(){
-//        String expectedText = "#История";
-//        driver.get("https://www.wikipedia.org/");
-//
-//        By searchInputField = By.xpath("//*[@id='searchInput']");
-//        WebElement searchField = wait.until(ExpectedConditions.visibilityOfElementLocated(searchInputField));
-//        searchField.sendKeys("Gomelavia", Keys.ENTER);
-//        System.out.println("We are inputing request");
-//
-//        By resultInput = By.xpath("//a[@href='#История']");
-//        WebElement resultInputEl = wait.until(ExpectedConditions.visibilityOfElementLocated(resultInput));
-//             resultInputEl.click();
-//        System.out.println("We are finding info");
-
-
-    }
+}
 
 
 

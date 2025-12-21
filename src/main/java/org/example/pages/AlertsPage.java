@@ -1,46 +1,46 @@
 package org.example.pages;
+import com.codeborne.selenide.Selenide;
+import com.codeborne.selenide.SelenideElement;
+import io.qameta.allure.Step;
 
-import org.openqa.selenium.By;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.interactions.Actions;
+
+import static com.codeborne.selenide.Selenide.$x;
 
 public class AlertsPage extends BasePage {
 
-   By promptButton = By.xpath("//button[@id='promptButton']");
-   By confirmButton = By.xpath("//button[@id='confirmButton']");
+    protected SelenideElement promptButton = $x("//button[@id='promptButton']");
+    protected SelenideElement confirmButton = $x("//button[@id='confirmButton']");
 
 
-//classWork
-   public void clickPromptButton() {
-       driver.findElement(promptButton).click();
-   }
+    @Step("Нажать Подтверждение")
+    public void clickPromptButton() {
+        promptButton.click();
+    }
 
+    @Step("Подтвердить оповещение")
     public void confirmAlert() {
-        driver.switchTo().alert().accept();
+        Selenide.switchTo().alert().accept();
     }
 
+    @Step("Закрыть оповещение")
     public void dismissAlert() {
-        driver.switchTo().alert().dismiss();
+        Selenide.switchTo().alert().dismiss();
     }
 
+    @Step("Получить текст из оповещения")
     public String getTextFromAlert() {
-        return driver.switchTo().alert().getText();
+        return Selenide.switchTo().alert().getText();
 
     }
 
+    @Step("Установить текст оповещения")
     public void setTextAlert(String text) {
-        driver.switchTo().alert().sendKeys(text);
-    }
-
-    public AlertsPage(WebDriver driver, Actions actions) {
-        super(driver, actions);
-    }
-
-//    HomeWork
-
-public void clickConfirmButton(){
-       driver.findElement(confirmButton).click();
+        Selenide.switchTo().alert().sendKeys(text);
     }
 
 
+    @Step("Нажать Подтвердить")
+    public void clickConfirmButton() {
+        confirmButton.click();
+    }
 }

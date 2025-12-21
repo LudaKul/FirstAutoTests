@@ -1,17 +1,26 @@
 package org.example.test;
 
-import org.example.pages.TextInput;
+import io.qameta.allure.Epic;
+import jdk.jfr.Description;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
-//HomeWork
+
 public class TextInputTest extends BaseTest {
 
+    Logger loggerAlert = LogManager.getLogger(TextInputTest.class);
+
     @Test
-    public void inputTest(){
+    @Description("Проверка изменения текста кнопки после ввода")
+    @Epic("AutoTest")
+
+    public void inputTest() {
         homePage.redirectToSection("Text Input");
 
         final String inputTextFirstTime = "Подмигни, если тебе нужен оффер";
+        loggerAlert.error("test words is {}", inputTextFirstTime);
         textInput.inputTextInField(inputTextFirstTime);
         textInput.clickInputButton();
 
@@ -26,6 +35,5 @@ public class TextInputTest extends BaseTest {
 
         String actualText2 = textInput.getButtonText();
         Assert.assertEquals(actualText2, inputTextSecondTime);
-
     }
 }

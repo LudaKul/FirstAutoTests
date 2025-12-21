@@ -1,41 +1,47 @@
+# Maven
 target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-.kotlin
-
-### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-*.iws
-*.iml
-*.ipr
-
-### Eclipse ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
+${project.build.directory}/
 build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
 
-### VS Code ###
-.vscode/
+# Allure
+.allure/
+allure-results/
+allure-report/
 
-### Mac OS ###
-.DS_Store
-# Ignore entire .idea folder
+# Compiled files
+*.class
+*.jar
+*.war
+*.ear
+
+# Reports
+*.html
+*.png
+*.csv
+*.json
+
+# IDE
 .idea/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+bin/
+
+# Logs
+*.log
+logs/
+
+# System
+.DS_Store
+Thumbs.db

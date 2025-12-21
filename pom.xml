@@ -54,6 +54,41 @@
     <version>6.3.2</version>
   </dependency>
 
+  <!-- https://mvnrepository.com/artifact/com.codeborne/selenide -->
+  <dependency>
+    <groupId>com.codeborne</groupId>
+    <artifactId>selenide</artifactId>
+    <version>7.12.3</version>
+  </dependency>
+
+  <!-- https://mvnrepository.com/artifact/org.apache.logging.log4j/log4j-core -->
+  <dependency>
+    <groupId>org.apache.logging.log4j</groupId>
+    <artifactId>log4j-core</artifactId>
+    <version>2.25.2</version>
+  </dependency>
+
+<!--  &lt;!&ndash; https://mvnrepository.com/artifact/org.projectlombok/lombok &ndash;&gt;-->
+<!--  <dependency>-->
+<!--    <groupId>org.projectlombok</groupId>-->
+<!--    <artifactId>lombok</artifactId>-->
+<!--    <version>1.18.42</version>-->
+<!--  </dependency>-->
+
+  <!-- https://mvnrepository.com/artifact/io.qameta.allure/allure-testng -->
+  <dependency>
+    <groupId>io.qameta.allure</groupId>
+    <artifactId>allure-testng</artifactId>
+    <version>2.31.0</version>
+  </dependency>
+  <!-- https://mvnrepository.com/artifact/io.qameta.allure/allure-maven -->
+
+  <dependency>
+    <groupId>io.qameta.allure</groupId>
+    <artifactId>allure-maven</artifactId>
+    <version>2.16.1</version>
+  </dependency>
+
 </dependencies>
 
 <build>
@@ -67,8 +102,14 @@
         <argLine>
           -javaagent:"${settings.localRepository}/org/aspectj/aspectjweaver/${aspectj.version}/aspectjweaver-${aspectj.version}.jar"
         </argLine>
+        <systemPropertyVariables>
+          <allure.result.directory>
+            ${project.build.directory}/allure-results
+          </allure.result.directory>
+        </systemPropertyVariables>
 
       </configuration>
+
       <dependencies>
         <dependency>
           <groupId>org.aspectj</groupId>
@@ -80,9 +121,18 @@
     <plugin>
       <groupId>org.apache.maven.plugins</groupId>
       <artifactId>maven-compiler-plugin</artifactId>
+      <version>3.13.0</version>
       <configuration>
-        <source>16</source>
-        <target>16</target>
+        <source>25</source>
+        <target>25</target>
+      </configuration>
+    </plugin>
+    <plugin>
+      <groupId>io.qameta.allure</groupId>
+      <artifactId>allure-maven</artifactId>
+      <version>2.16.1</version>
+      <configuration>
+        <resultsDirectory>${project.build.directory}/allure-results</resultsDirectory>
       </configuration>
     </plugin>
   </plugins>

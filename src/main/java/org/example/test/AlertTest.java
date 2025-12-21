@@ -1,43 +1,52 @@
 package org.example.test;
 
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import com.codeborne.selenide.Selenide;
+import io.qameta.allure.Epic;
+import jdk.jfr.Description;
+import lombok.extern.log4j.Log4j2;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.time.DayOfWeek;
-import java.time.Duration;
+
 import java.time.LocalDate;
+
 
 public class AlertTest extends BaseTest {
 
+Logger loggerAlert = LogManager.getLogger(AlertTest.class);
 
-    //    ClassWork
     @Test
+    @Description("Проверка работы Prompt Alert с вводом текста")
+    @Epic("AutoTest")
+
     public void touchAlerts() throws InterruptedException {
+        Selenide.open(runProperties.getProperty("baseUrl"));
         homePage.redirectToSection("Alerts");
         alertsPage.clickPromptButton();
 
-
         final String inputText = "TestAlert";
+        loggerAlert.error("test words is {}", inputText);
         String expectedText = "User value: %s".formatted(inputText);
 
         alertsPage.setTextAlert(inputText);
         alertsPage.confirmAlert();
-
-        WebDriverWait wait = new WebDriverWait(getWebDriver(), Duration.ofSeconds(16));
-        wait.until(ExpectedConditions.alertIsPresent());
 
         String actualText = alertsPage.getTextFromAlert();
         alertsPage.confirmAlert();
         Assert.assertEquals(actualText, expectedText);
     }
 
-//    HomeWork
 
     @Test
+    @Description("Подтверждение/отмена Confirm Alert в зависимости от дня недели")
+    @Epic("AutoTest")
+
     public void touchAlertsConfirm() throws InterruptedException {
+        Selenide.open(runProperties.getProperty("baseUrl"));
         homePage.redirectToSection("Alerts");
         alertsPage.clickConfirmButton();
 
@@ -50,8 +59,7 @@ public class AlertTest extends BaseTest {
             alertsPage.dismissAlert();
             System.out.println("Was done dismiss");
         }
-        WebDriverWait wait = new WebDriverWait(getWebDriver(), Duration.ofSeconds(16));
-        wait.until(ExpectedConditions.alertIsPresent());
+
         alertsPage.confirmAlert();
     }
 }
